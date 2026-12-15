@@ -374,20 +374,9 @@ function resize(){
 // Desktop look: the mouse position turns the head (headYaw) without changing the walking heading (ang).
 let headYaw=0,lookBias=0,mouseNX=0,mouseNY=0,mouseHold=false,basePitch=40,deskLook=DESK;
 const MAXYAW=70*Math.PI/180;
-// Click-and-hold turn speed, as a multiple of the head angle per second. Was 2 (felt laggy); a middle ground would be about 3.
-// Work-in-progress mouse turning. Snapshots kept for comparison: I (joystick + corner ramp), J (always-on, linear 30/60/90).
-// Version L: always-on turning on an exponential curve. Holding the mouse button turns at one fixed cornering speed. Centre still zone stops turning; leaving the view stops turning.
-const TURN_SPEED=3.6;        // rad/s, outer-zone continuous turning (about 206°/s)
+// Mouse turning: always on, faster the further the cursor is from the centre; a still zone at the centre stops it.
 const FACE_SPEED=5.4;        // rad/s, middle-zone turning toward the cursor (about 309°/s)
 const LOOK_SPEED=7;          // rad/s the head follows the cursor (about 400°/s)
-let faceT=null,innerUsed=false,holdPhase='',lastMoveT=-1,bodyBase=0,angSet=0;
-const yawFromNX=t=>Math.sign(t)*Math.pow(Math.min(1,Math.abs(t)),1.25)*MAXYAW;
-const nxFromYaw=h=>Math.sign(h)*Math.pow(Math.min(1,Math.abs(h)/MAXYAW),.8);
-// Turning zones, measured as the cursor's angle from straight up, seen from the bottom centre of the view.
-// The inner line starts at the top-corner diagonal swung outward by ZONE_WIDEN. Past it is the ramp band;
-// the outer FAST_SHARE of the remaining angle (up to 90°) is the full-speed band.
-// Turn speed (degrees per second) against horizontal distance from the centre (0 = centre, 1 = screen edge).
-// Linear between points; the first point is the still zone at the centre.
 // Exponential curve from the edge of the still zone (TURN_DEAD) to the screen edge, where it reaches the top speed.
 // TURN_K sets the steepness (higher = gentler near the centre, sharper near the edge).
 // Holding the mouse button is for cornering: one fixed speed (CORNER_SPEED) toward the cursor's side, whatever its distance,
@@ -400,16 +389,6 @@ let mouseIn=false,edgeUntil=0;
 // A fast flick can overshoot the view's left or right edge. The cursor is then treated as pinned at that edge
 // for EDGE_GRACE seconds (so turning carries on) before turning stops; leaving by the top or bottom stops at once.
 const EDGE_GRACE=1;
-const ZONE_WIDEN=25*Math.PI/180, FAST_SHARE=.5, RAMP_K=4; // RAMP_K: steepness of the exponential ramp
-function holdZone(nx,ny){const dx=nx*lw/2,dy=Math.max(1e-6,(1-ny)/2*lh),a=Math.atan2(Math.abs(dx),dy);
-  const l1=Math.min(85*Math.PI/180,Math.atan2(lw/2,lh)+ZONE_WIDEN),l2=l1+(Math.PI/2-l1)*(1-FAST_SHARE);
-  const zone=a>l2?'fast':a>l1?'ramp':'mid',u=zone==='ramp'?(a-l1)/(l2-l1):0;
-  return{side:dx<0?-1:1,zone,u,a,outer:zone!=='mid'}}
-let zoneAngPrev=0,movingOut=false;
-// Total turn needed to bring a cursor offset o (from neutral) into line: head angle plus on-screen angle.
-const thetaOf=o=>yawFromNX(o)+Math.atan(o*(lw/2)/F);
-function offForTheta(t){const sg=Math.sign(t),a=Math.abs(t);if(a<1e-9)return 0;if(a>=thetaOf(1))return sg;
-  let lo=0,hi=1;for(let i=0;i<24;i++){const m=(lo+hi)/2;if(thetaOf(m)<a)lo=m;else hi=m}return sg*(lo+hi)/2}
 const towards=(v,t,step)=>Math.abs(t-v)<=step?t:v+Math.sign(t-v)*step;
 let ang=-Math.PI/2, pitch=40, T=0, flk=1, flkN=0, LS=1, anim=null, turnAnim=null, hover=-1;
 let swayX=0, prevAng=ang, shake=0, mapRaise=0, mapOn=false, penOn=true, stepT=0;
@@ -451,7 +430,7 @@ function thump(freq,vol){if(!AC)return;const n=(AC.sampleRate*.16)|0,b=AC.create
 // After each sub-move the body is pushed straight out of any wall it overlaps, along the contact normal.
 // Pushing out along the normal removes exactly the perpendicular part of the motion and keeps the parallel part:
 // for a step at angle θ from a wall's normal, the distance kept along the wall is STEP·sin θ (all of it at 90°, none at 0°).
-// Convex corners have a radial normal, so the body rolls around them, which is what the old corner slip did.
+// Convex corners have a radial normal, so the body rolls around them.
 const SUB=16, SIDE_DIST=.5; // sideways steps cover half the distance; diagonals scale between
 const stepLen=k=>STEP*(1-(1-SIDE_DIST)*Math.abs(SINK[k]));
 function pushOut(x,y){
@@ -728,11 +707,8 @@ function tileAt(cx,cy){
   return(Math.abs(u-STEP)<=HALF&&Math.abs(v)<=HALF)?k:-1}
 let pd=null,md=null;
 function setMouseNorm(e){const r=scr.getBoundingClientRect(),nx=(e.clientX-r.left)/r.width*2-1,ny=(e.clientY-r.top)/r.height*2-1;
-  const dx=Math.abs(nx-mouseNX),dm=dx+Math.abs(ny-mouseNY);mouseNX=nx;mouseNY=ny;
-  if(dm>.002)lastMoveT=T;
-  {const z=holdZone(nx,ny);if(Math.abs(z.a-zoneAngPrev)>1e-3)movingOut=z.a>zoneAngPrev;zoneAngPrev=z.a}
+  const dx=Math.abs(nx-mouseNX);mouseNX=nx;mouseNY=ny;
   if(lookBias&&!mouseHold)lookBias=Math.sign(lookBias)*Math.max(0,Math.abs(lookBias)-dx*.35)}
-function faceLook(){if(anim)return;turnAnim={to:ang+headYaw};lookBias=mouseNX}
 scr.addEventListener('pointerdown',e=>{
   if(e.pointerType!=='mouse'&&deskLook){deskLook=false;lookBias=0;mouseNX=mouseNY=0;setHint()}
   if(e.pointerType==='mouse'&&deskLook){ensureAudio();if(e.button!==0)return;setMouseNorm(e);

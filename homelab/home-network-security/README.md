@@ -3,7 +3,7 @@
 A segmented home network where a shared building Wi-Fi connection is the only uplink. The goals: never trust the building network, send all traffic through a VPN that fails closed, filter DNS on hardware I control, and keep logs and metrics locally.
 
 **Started:** August 2026, with AI assistance (Claude) for planning and the build guide.
-**Status:** designed and documented in a phased build guide; hardware setup in progress.
+**Status:** designed and documented in a phased build guide; the physical build isn't finished.
 
 ## Design goals
 
@@ -49,7 +49,7 @@ DNS path: clients → Pi-hole → the VPN provider's DNS, through the tunnel. Th
 ## Key decisions
 
 - **Kill switch through firewall zones,** not a script: the LAN zone has no forwarding rule to the WAN zone, so traffic can only leave through the VPN zone.
-- **Browser DNS-over-HTTPS is blocked or disabled,** because it would let devices bypass Pi-hole entirely.
+- **Browser DNS-over-HTTPS gets turned off or blocked,** because it would let devices bypass Pi-hole entirely.
 - **Log storage is capped,** because a full partition can silently break DNS.
 - **IoT devices get their own segment** with no route to the main LAN.
 
