@@ -3,7 +3,8 @@
 A first-person maze game in the style of old point-and-click adventures: grainy, torchlit, seen through your own hands. One hand holds a torch, the other a map that draws itself as you walk. It also has a builder for designing mazes by hand, with math, or with classic maze algorithms.
 
 **Started:** October 2026, with AI assistance (Claude).
-**Status:** playable prototype. Open `index.html` in a browser; no install or build step.
+**Status:** playable prototype.
+**Play it:** [dcarani2.github.io/side-projects/games/labyrinth](https://dcarani2.github.io/side-projects/games/labyrinth/), or open `index.html` in a browser; no install or build step.
 
 ## Why
 
