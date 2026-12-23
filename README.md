@@ -5,7 +5,7 @@ Personal projects outside work and school, grouped by kind. Each folder has a RE
 | Project | What it is | Started | Status |
 | --- | --- | --- | --- |
 | [games/labyrinth](games/labyrinth/) | First-person maze game with a built-in maze editor and generators | October 2026 | Playable prototype |
-| [homelab/home-network-security](homelab/home-network-security/) | Segmented home network with a VPN kill switch, DNS filtering and local logging | August 2026 | Planned and documented; build in progress |
+| [homelab/home-network-security](homelab/home-network-security/) | Segmented home network with a VPN kill switch, DNS filtering and local logging | 2025, picked back up August 2026 | Planned and documented; build not finished |
 
 ## Early-stage ideas
 

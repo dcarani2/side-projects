@@ -2,7 +2,7 @@
 
 A segmented home network where a shared building Wi-Fi connection is the only uplink. The goals: never trust the building network, send all traffic through a VPN that fails closed, filter DNS on hardware I control, and keep logs and metrics locally.
 
-**Started:** August 2026, with AI assistance (Claude) for planning and the build guide.
+**Started:** 2025, picked back up in August 2026. Planned with AI assistance (Claude), including the build guide.
 **Status:** designed and documented in a phased build guide; the physical build isn't finished.
 
 ## Design goals
